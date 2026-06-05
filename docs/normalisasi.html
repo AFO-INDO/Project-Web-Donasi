@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Normalisasi Database - SIGAP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #0a0f1a 0%, #1a1f2e 100%); min-height: 100vh; color: #e0e0e0; padding: 30px; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { text-align: center; color: #00d4aa; margin-bottom: 10px; font-size: 2.2rem; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 40px; }
+        .badge-3nf { display: inline-block; background: linear-gradient(135deg, #00d4aa, #00a896); padding: 8px 20px; border-radius: 20px; font-weight: 600; color: #fff; margin-left: 10px; }
+        
+        .section { background: rgba(30, 35, 50, 0.8); border-radius: 15px; padding: 25px; margin-bottom: 30px; border: 1px solid rgba(0, 212, 170, 0.2); }
+        .section h2 { color: #00d4aa; margin-bottom: 20px; font-size: 1.4rem; border-bottom: 2px solid rgba(0, 212, 170, 0.3); padding-bottom: 10px; }
+        .section h3 { color: #ffc107; margin: 20px 0 15px 0; font-size: 1.1rem; }
+        
+        .nf-box { background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 20px; margin: 15px 0; border-left: 4px solid #00d4aa; }
+        .nf-box.warning { border-left-color: #ffc107; }
+        .nf-box h4 { color: #00d4aa; margin-bottom: 10px; }
+        .nf-box.warning h4 { color: #ffc107; }
+        .nf-box p { color: #aaa; line-height: 1.7; }
+        .nf-box ul { margin-left: 20px; color: #aaa; }
+        .nf-box li { margin: 5px 0; }
+        
+        .check { color: #00d4aa; margin-right: 8px; }
+        .tables-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>📊 Normalisasi Database SIGAP <span class="badge-3nf">3NF</span></h1>
+    <p class="subtitle">Sistem Informasi Galang Bantuan Padang - Analisis Bentuk Normal</p>
+
+    <!-- KESIMPULAN -->
+    <div class="section">
+        <h2>🎯 Kesimpulan Normalisasi</h2>
+        <div class="nf-box">
+            <h4>Database SIGAP Memenuhi Third Normal Form (3NF)</h4>
+            <p>Setelah analisis mendalam, database SIGAP telah memenuhi kriteria <strong>Third Normal Form (3NF)</strong> dengan alasan:</p>
+            <ul>
+                <li><span class="check">✓</span> <strong>1NF:</strong> Semua atribut bersifat atomik (tidak ada repeating groups)</li>
+                <li><span class="check">✓</span> <strong>2NF:</strong> Tidak ada ketergantungan parsial (semua non-key bergantung penuh pada primary key)</li>
+                <li><span class="check">✓</span> <strong>3NF:</strong> Tidak ada ketergantungan transitif (non-key tidak bergantung pada non-key lain)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- PENJELASAN BENTUK NORMAL -->
+    <div class="section">
+        <h2>📚 Penjelasan Bentuk Normal</h2>
+        
+        <div class="nf-box">
+            <h4>1NF (First Normal Form)</h4>
+            <p><strong>Syarat:</strong></p>
+            <ul>
+                <li>Setiap kolom hanya berisi nilai atomik (tidak dapat dibagi lagi)</li>
+                <li>Tidak ada repeating groups atau array dalam satu kolom</li>
+                <li>Setiap baris unik (memiliki primary key)</li>
+            </ul>
+        </div>
+        
+        <div class="nf-box">
+            <h4>2NF (Second Normal Form)</h4>
+            <p><strong>Syarat:</strong></p>
+            <ul>
+                <li>Memenuhi 1NF</li>
+                <li>Tidak ada ketergantungan parsial (partial dependency)</li>
+                <li>Semua atribut non-key bergantung sepenuhnya pada primary key</li>
+            </ul>
+        </div>
+        
+        <div class="nf-box">
+            <h4>3NF (Third Normal Form)</h4>
+            <p><strong>Syarat:</strong></p>
+            <ul>
+                <li>Memenuhi 2NF</li>
+                <li>Tidak ada ketergantungan transitif (transitive dependency)</li>
+                <li>Atribut non-key tidak bergantung pada atribut non-key lainnya</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TABEL UNNORMALIZED -->
+    <div class="section">
+        <h2>📋 Tahap 0: Bentuk Tidak Normal (UNF)</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Contoh data sebelum normalisasi - semua data dalam satu tabel besar:</p>
+        
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama_Donatur</th>
+                        <th>Email_Donatur</th>
+                        <th>Telepon_Donatur</th>
+                        <th>Judul_Kampanye</th>
+                        <th>Kategori_Kampanye</th>
+                        <th>Target_Dana</th>
+                        <th>Jumlah_Donasi</th>
+                        <th>Metode_Bayar</th>
+                        <th>Nama_Penerima</th>
+                        <th>NIK_Penerima</th>
+                        <th>Jumlah_Disalurkan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Budi Santoso</td>
+                        <td>budi@email.com</td>
+                        <td>081234567890</td>
+                        <td>Bantuan Gempa Padang</td>
+                        <td>Bencana Alam</td>
+                        <td>100.000.000</td>
+                        <td>500.000</td>
+                        <td>Transfer Bank</td>
+                        <td>Ahmad, Siti</td>
+                        <td>1234567890, 0987654321</td>
+                        <td>250.000, 250.000</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Ani Wijaya</td>
+                        <td>ani@email.com</td>
+                        <td>082345678901</td>
+                        <td>Bantuan Gempa Padang</td>
+                        <td>Bencana Alam</td>
+                        <td>100.000.000</td>
+                        <td>1.000.000</td>
+                        <td>E-Wallet</td>
+                        <td>Ahmad</td>
+                        <td>1234567890</td>
+                        <td>500.000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="nf-box warning" style="margin-top: 20px;">
+            <h4>⚠️ Masalah pada UNF:</h4>
+            <ul>
+                <li><strong>Repeating Groups:</strong> Kolom Nama_Penerima, NIK_Penerima, Jumlah_Disalurkan berisi multiple values</li>
+                <li><strong>Redundansi Data:</strong> Info kampanye (judul, kategori, target) diulang di setiap baris</li>
+                <li><strong>Anomali Update:</strong> Jika target kampanye berubah, harus update banyak baris</li>
+                <li><strong>Anomali Delete:</strong> Menghapus donatur bisa menghilangkan data kampanye</li>
+                <li><strong>Anomali Insert:</strong> Tidak bisa menambah kampanye tanpa ada donatur</li>
+            </ul>
+        </div>
+    </div>
+
+    <style>
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th { background: rgba(0, 212, 170, 0.2); color: #00d4aa; padding: 12px 8px; text-align: left; border: 1px solid rgba(0, 212, 170, 0.3); white-space: nowrap; }
+        .data-table td { padding: 10px 8px; border: 1px solid rgba(255, 255, 255, 0.1); color: #ccc; }
+        .data-table tr:nth-child(even) { background: rgba(0, 0, 0, 0.2); }
+        .pk { color: #ffc107; font-weight: 600; }
+        .fk { color: #ff6b9d; font-style: italic; }
+    </style>
+
+    <!-- TABEL 1NF -->
+    <div class="section">
+        <h2>📋 Tahap 1: First Normal Form (1NF)</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Menghilangkan repeating groups - setiap kolom berisi nilai atomik:</p>
+        
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">ID</th>
+                        <th>Nama_Donatur</th>
+                        <th>Email_Donatur</th>
+                        <th>Telepon_Donatur</th>
+                        <th>Judul_Kampanye</th>
+                        <th>Kategori_Kampanye</th>
+                        <th>Target_Dana</th>
+                        <th>Jumlah_Donasi</th>
+                        <th>Metode_Bayar</th>
+                        <th>Nama_Penerima</th>
+                        <th>NIK_Penerima</th>
+                        <th>Jumlah_Disalurkan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="pk">1</td>
+                        <td>Budi Santoso</td>
+                        <td>budi@email.com</td>
+                        <td>081234567890</td>
+                        <td>Bantuan Gempa Padang</td>
+                        <td>Bencana Alam</td>
+                        <td>100.000.000</td>
+                        <td>500.000</td>
+                        <td>Transfer Bank</td>
+                        <td>Ahmad</td>
+                        <td>1234567890</td>
+                        <td>250.000</td>
+                    </tr>
+                    <tr>
+                        <td class="pk">2</td>
+                        <td>Budi Santoso</td>
+                        <td>budi@email.com</td>
+                        <td>081234567890</td>
+                        <td>Bantuan Gempa Padang</td>
+                        <td>Bencana Alam</td>
+                        <td>100.000.000</td>
+                        <td>500.000</td>
+                        <td>Transfer Bank</td>
+                        <td>Siti</td>
+                        <td>0987654321</td>
+                        <td>250.000</td>
+                    </tr>
+                    <tr>
+                        <td class="pk">3</td>
+                        <td>Ani Wijaya</td>
+                        <td>ani@email.com</td>
+                        <td>082345678901</td>
+                        <td>Bantuan Gempa Padang</td>
+                        <td>Bencana Alam</td>
+                        <td>100.000.000</td>
+                        <td>1.000.000</td>
+                        <td>E-Wallet</td>
+                        <td>Ahmad</td>
+                        <td>1234567890</td>
+                        <td>500.000</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="nf-box" style="margin-top: 20px;">
+            <h4>✓ Perbaikan 1NF:</h4>
+            <ul>
+                <li>Setiap kolom sekarang berisi <strong>nilai atomik</strong> (satu nilai per sel)</li>
+                <li>Setiap baris memiliki <strong>primary key unik</strong></li>
+                <li>Tidak ada lagi <strong>repeating groups</strong></li>
+            </ul>
+        </div>
+        
+        <div class="nf-box warning" style="margin-top: 15px;">
+            <h4>⚠️ Masalah yang Masih Ada:</h4>
+            <ul>
+                <li><strong>Redundansi:</strong> Data donatur dan kampanye masih diulang</li>
+                <li><strong>Partial Dependency:</strong> Nama_Donatur bergantung hanya pada sebagian key</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TABEL 2NF -->
+    <div class="section">
+        <h2>📋 Tahap 2: Second Normal Form (2NF)</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Menghilangkan ketergantungan parsial - memisahkan tabel berdasarkan entitas:</p>
+        
+        <h3>Tabel: users (Donatur)</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">id (PK)</th>
+                        <th>nama</th>
+                        <th>email</th>
+                        <th>no_telepon</th>
+                        <th>role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="pk">1</td><td>Budi Santoso</td><td>budi@email.com</td><td>081234567890</td><td>donatur</td></tr>
+                    <tr><td class="pk">2</td><td>Ani Wijaya</td><td>ani@email.com</td><td>082345678901</td><td>donatur</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h3>Tabel: kampanye</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">id (PK)</th>
+                        <th>judul</th>
+                        <th>kategori</th>
+                        <th>target_dana</th>
+                        <th>dana_terkumpul</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="pk">1</td><td>Bantuan Gempa Padang</td><td>Bencana Alam</td><td>100.000.000</td><td>1.500.000</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h3>Tabel: transaksi_donasi</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">id (PK)</th>
+                        <th class="fk">user_id (FK)</th>
+                        <th class="fk">kampanye_id (FK)</th>
+                        <th>jumlah_donasi</th>
+                        <th>metode_pembayaran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="pk">1</td><td class="fk">1</td><td class="fk">1</td><td>500.000</td><td>Transfer Bank</td></tr>
+                    <tr><td class="pk">2</td><td class="fk">2</td><td class="fk">1</td><td>1.000.000</td><td>E-Wallet</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h3>Tabel: penerima_bantuan</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">id (PK)</th>
+                        <th>nama</th>
+                        <th>nik</th>
+                        <th>alamat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="pk">1</td><td>Ahmad</td><td>1234567890</td><td>Padang</td></tr>
+                    <tr><td class="pk">2</td><td>Siti</td><td>0987654321</td><td>Padang</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <h3>Tabel: penyaluran</h3>
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="pk">id (PK)</th>
+                        <th class="fk">kampanye_id (FK)</th>
+                        <th class="fk">penerima_id (FK)</th>
+                        <th>jumlah_disalurkan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="pk">1</td><td class="fk">1</td><td class="fk">1</td><td>750.000</td></tr>
+                    <tr><td class="pk">2</td><td class="fk">1</td><td class="fk">2</td><td>250.000</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="nf-box" style="margin-top: 20px;">
+            <h4>✓ Perbaikan 2NF:</h4>
+            <ul>
+                <li>Setiap tabel memiliki <strong>primary key tunggal</strong></li>
+                <li>Semua atribut non-key <strong>bergantung penuh</strong> pada primary key</li>
+                <li>Tidak ada <strong>ketergantungan parsial</strong></li>
+            </ul>
+        </div>
+        
+        <div class="nf-box warning" style="margin-top: 15px;">
+            <h4>⚠️ Masalah yang Masih Ada:</h4>
+            <ul>
+                <li><strong>Transitive Dependency:</strong> Kolom "kategori" di tabel kampanye seharusnya dipisah</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TABEL 3NF -->
+    <div class="section">
+        <h2>📋 Tahap 3: Third Normal Form (3NF) - FINAL</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Menghilangkan ketergantungan transitif - struktur database SIGAP saat ini:</p>
+        
+        <div class="tables-grid">
+            <!-- TABEL USERS -->
+            <div class="table-card">
+                <h3>1. Tabel: users</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td>nama</td><td>VARCHAR(100)</td><td>Nama lengkap</td></tr>
+                        <tr><td>email</td><td>VARCHAR(100)</td><td>Unique</td></tr>
+                        <tr><td>password</td><td>VARCHAR(255)</td><td>Hash password</td></tr>
+                        <tr><td>role</td><td>ENUM</td><td>admin/donatur/penerima</td></tr>
+                        <tr><td>no_telepon</td><td>VARCHAR(20)</td><td>Nullable</td></tr>
+                        <tr><td>alamat</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>foto</td><td>VARCHAR(255)</td><td>Nullable</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → nama, email, password, role, no_telepon, alamat, foto</p>
+            </div>
+            
+            <!-- TABEL KATEGORI -->
+            <div class="table-card">
+                <h3>2. Tabel: kategori_bantuan</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td>nama_kategori</td><td>VARCHAR(100)</td><td>Nama kategori</td></tr>
+                        <tr><td>deskripsi</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>icon</td><td>VARCHAR(50)</td><td>Icon class</td></tr>
+                        <tr><td>is_active</td><td>TINYINT</td><td>Status aktif</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → nama_kategori, deskripsi, icon, is_active</p>
+            </div>
+            
+            <!-- TABEL KAMPANYE -->
+            <div class="table-card">
+                <h3>3. Tabel: kampanye</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td class="fk">kategori_id</td><td>INT</td><td>FK → kategori_bantuan</td></tr>
+                        <tr><td>judul</td><td>VARCHAR(200)</td><td>Judul kampanye</td></tr>
+                        <tr><td>slug</td><td>VARCHAR(220)</td><td>Unique URL slug</td></tr>
+                        <tr><td>deskripsi</td><td>TEXT</td><td>Deskripsi lengkap</td></tr>
+                        <tr><td>target_dana</td><td>DECIMAL(15,2)</td><td>Target donasi</td></tr>
+                        <tr><td>dana_terkumpul</td><td>DECIMAL(15,2)</td><td>Total terkumpul</td></tr>
+                        <tr><td>dana_tersalurkan</td><td>DECIMAL(15,2)</td><td>Total disalurkan</td></tr>
+                        <tr><td>tanggal_mulai</td><td>DATE</td><td>Tanggal mulai</td></tr>
+                        <tr><td>tanggal_selesai</td><td>DATE</td><td>Tanggal selesai</td></tr>
+                        <tr><td>gambar</td><td>VARCHAR(255)</td><td>Nullable</td></tr>
+                        <tr><td>status</td><td>ENUM</td><td>aktif/selesai/ditutup</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → kategori_id, judul, slug, deskripsi, target_dana, ...</p>
+            </div>
+        </div>
+        
+        <style>
+            .table-card { background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 15px; }
+            .table-card h3 { color: #ffc107; font-size: 1rem; margin-bottom: 10px; }
+            .table-card .data-table { font-size: 0.8rem; }
+            .fd { color: #00d4aa; font-size: 0.75rem; margin-top: 10px; font-style: italic; }
+        </style>
+    </div>
+
+    <!-- LANJUTAN TABEL 3NF -->
+    <div class="section">
+        <h2>📋 Tabel 3NF (Lanjutan)</h2>
+        
+        <div class="tables-grid">
+            <!-- TABEL TRANSAKSI DONASI -->
+            <div class="table-card">
+                <h3>4. Tabel: transaksi_donasi</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td>kode_transaksi</td><td>VARCHAR(50)</td><td>Unique</td></tr>
+                        <tr><td class="fk">user_id</td><td>INT</td><td>FK → users</td></tr>
+                        <tr><td class="fk">kampanye_id</td><td>INT</td><td>FK → kampanye</td></tr>
+                        <tr><td>jumlah_donasi</td><td>DECIMAL(15,2)</td><td>Nominal donasi</td></tr>
+                        <tr><td>metode_pembayaran</td><td>VARCHAR(50)</td><td>Metode bayar</td></tr>
+                        <tr><td>status</td><td>ENUM</td><td>pending/berhasil/gagal</td></tr>
+                        <tr><td>bukti_pembayaran</td><td>VARCHAR(255)</td><td>Nullable</td></tr>
+                        <tr><td>pesan</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>is_anonim</td><td>TINYINT</td><td>0/1</td></tr>
+                        <tr><td>tanggal_donasi</td><td>DATETIME</td><td>Waktu donasi</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → kode_transaksi, user_id, kampanye_id, jumlah_donasi, ...</p>
+            </div>
+            
+            <!-- TABEL PENERIMA BANTUAN -->
+            <div class="table-card">
+                <h3>5. Tabel: penerima_bantuan</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td class="fk">user_id</td><td>INT</td><td>FK → users (Nullable)</td></tr>
+                        <tr><td>nama</td><td>VARCHAR(100)</td><td>Nama penerima</td></tr>
+                        <tr><td>nik</td><td>VARCHAR(20)</td><td>Unique</td></tr>
+                        <tr><td>no_telepon</td><td>VARCHAR(20)</td><td>Nullable</td></tr>
+                        <tr><td>alamat</td><td>TEXT</td><td>Alamat lengkap</td></tr>
+                        <tr><td>kebutuhan</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>status_verifikasi</td><td>ENUM</td><td>pending/terverifikasi/ditolak</td></tr>
+                        <tr><td>total_bantuan_diterima</td><td>DECIMAL(15,2)</td><td>Calculated field</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → user_id, nama, nik, no_telepon, alamat, kebutuhan, ...</p>
+            </div>
+            
+            <!-- TABEL PENYALURAN -->
+            <div class="table-card">
+                <h3>6. Tabel: penyaluran</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td class="fk">kampanye_id</td><td>INT</td><td>FK → kampanye</td></tr>
+                        <tr><td class="fk">penerima_id</td><td>INT</td><td>FK → penerima_bantuan</td></tr>
+                        <tr><td>jumlah_disalurkan</td><td>DECIMAL(15,2)</td><td>Nominal disalurkan</td></tr>
+                        <tr><td>tanggal_penyaluran</td><td>DATE</td><td>Tanggal salur</td></tr>
+                        <tr><td>keterangan</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>bukti_penyaluran</td><td>VARCHAR(255)</td><td>Nullable</td></tr>
+                        <tr><td>status</td><td>ENUM</td><td>pending/disetujui/ditolak</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → kampanye_id, penerima_id, jumlah_disalurkan, ...</p>
+            </div>
+            
+            <!-- TABEL PEMBERI BANTUAN -->
+            <div class="table-card">
+                <h3>7. Tabel: pemberi_bantuan</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="pk">id</td><td>INT</td><td>Primary Key</td></tr>
+                        <tr><td class="fk">user_id</td><td>INT</td><td>FK → users (Nullable)</td></tr>
+                        <tr><td>nama</td><td>VARCHAR(100)</td><td>Nama pemberi</td></tr>
+                        <tr><td>email</td><td>VARCHAR(100)</td><td>Unique</td></tr>
+                        <tr><td>no_telepon</td><td>VARCHAR(20)</td><td>Nullable</td></tr>
+                        <tr><td>alamat</td><td>TEXT</td><td>Nullable</td></tr>
+                        <tr><td>pekerjaan</td><td>VARCHAR(100)</td><td>Nullable</td></tr>
+                        <tr><td>status</td><td>ENUM</td><td>pending/terverifikasi/ditolak</td></tr>
+                        <tr><td>total_donasi</td><td>DECIMAL(15,2)</td><td>Calculated field</td></tr>
+                        <tr><td>jumlah_donasi</td><td>INT</td><td>Count donasi</td></tr>
+                    </tbody>
+                </table>
+                <p class="fd">FD: id → user_id, nama, email, no_telepon, alamat, pekerjaan, ...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANALISIS FUNCTIONAL DEPENDENCY -->
+    <div class="section">
+        <h2>🔗 Analisis Functional Dependency (FD)</h2>
+        
+        <div class="nf-box">
+            <h4>Functional Dependency per Tabel</h4>
+            <table class="data-table" style="margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>Tabel</th>
+                        <th>Primary Key</th>
+                        <th>Functional Dependencies</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>users</td>
+                        <td class="pk">id</td>
+                        <td>id → {nama, email, password, role, no_telepon, alamat, foto}</td>
+                    </tr>
+                    <tr>
+                        <td>kategori_bantuan</td>
+                        <td class="pk">id</td>
+                        <td>id → {nama_kategori, deskripsi, icon, is_active}</td>
+                    </tr>
+                    <tr>
+                        <td>kampanye</td>
+                        <td class="pk">id</td>
+                        <td>id → {kategori_id, judul, slug, deskripsi, target_dana, dana_terkumpul, dana_tersalurkan, tanggal_mulai, tanggal_selesai, gambar, status}</td>
+                    </tr>
+                    <tr>
+                        <td>transaksi_donasi</td>
+                        <td class="pk">id</td>
+                        <td>id → {kode_transaksi, user_id, kampanye_id, jumlah_donasi, metode_pembayaran, status, bukti_pembayaran, pesan, is_anonim, tanggal_donasi}</td>
+                    </tr>
+                    <tr>
+                        <td>penerima_bantuan</td>
+                        <td class="pk">id</td>
+                        <td>id → {user_id, nama, nik, no_telepon, alamat, kebutuhan, status_verifikasi, total_bantuan_diterima}</td>
+                    </tr>
+                    <tr>
+                        <td>penyaluran</td>
+                        <td class="pk">id</td>
+                        <td>id → {kampanye_id, penerima_id, jumlah_disalurkan, tanggal_penyaluran, keterangan, bukti_penyaluran, status}</td>
+                    </tr>
+                    <tr>
+                        <td>pemberi_bantuan</td>
+                        <td class="pk">id</td>
+                        <td>id → {user_id, nama, email, no_telepon, alamat, pekerjaan, status, total_donasi, jumlah_donasi}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BUKTI 3NF -->
+    <div class="section">
+        <h2>✅ Bukti Database Memenuhi 3NF</h2>
+        
+        <div class="nf-box">
+            <h4>1. Memenuhi 1NF (First Normal Form)</h4>
+            <ul>
+                <li><span class="check">✓</span> Semua kolom berisi nilai atomik (tidak ada array/list)</li>
+                <li><span class="check">✓</span> Setiap tabel memiliki primary key unik</li>
+                <li><span class="check">✓</span> Tidak ada repeating groups</li>
+                <li><span class="check">✓</span> Setiap baris dapat diidentifikasi secara unik</li>
+            </ul>
+        </div>
+        
+        <div class="nf-box">
+            <h4>2. Memenuhi 2NF (Second Normal Form)</h4>
+            <ul>
+                <li><span class="check">✓</span> Memenuhi semua syarat 1NF</li>
+                <li><span class="check">✓</span> Semua tabel menggunakan single-column primary key (id)</li>
+                <li><span class="check">✓</span> Tidak ada partial dependency (karena PK bukan composite key)</li>
+                <li><span class="check">✓</span> Semua atribut non-key bergantung penuh pada primary key</li>
+            </ul>
+        </div>
+        
+        <div class="nf-box">
+            <h4>3. Memenuhi 3NF (Third Normal Form)</h4>
+            <ul>
+                <li><span class="check">✓</span> Memenuhi semua syarat 2NF</li>
+                <li><span class="check">✓</span> Tidak ada transitive dependency</li>
+                <li><span class="check">✓</span> Kategori dipisah ke tabel sendiri (kategori_bantuan)</li>
+                <li><span class="check">✓</span> User dipisah dari transaksi (users ↔ transaksi_donasi)</li>
+                <li><span class="check">✓</span> Kampanye dipisah dari penyaluran (kampanye ↔ penyaluran)</li>
+                <li><span class="check">✓</span> Penerima dipisah dari penyaluran (penerima_bantuan ↔ penyaluran)</li>
+                <li><span class="check">✓</span> Semua atribut non-key bergantung langsung pada primary key, bukan pada atribut non-key lain</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- DIAGRAM RELASI -->
+    <div class="section">
+        <h2>🔗 Diagram Relasi Antar Tabel</h2>
+        
+        <div style="background: rgba(0,0,0,0.4); border-radius: 10px; padding: 20px; text-align: center;">
+            <pre style="color: #00d4aa; font-size: 0.85rem; line-height: 1.8; text-align: left; display: inline-block;">
+┌─────────────────────┐
+│   kategori_bantuan  │
+├─────────────────────┤
+│ <span style="color:#ffc107">PK</span> id               │
+│    nama_kategori    │
+│    deskripsi        │
+│    icon             │
+│    is_active        │
+└─────────┬───────────┘
+          │ 1
+          │
+          │ N
+┌─────────▼───────────┐         ┌─────────────────────┐
+│      kampanye       │         │        users        │
+├─────────────────────┤         ├─────────────────────┤
+│ <span style="color:#ffc107">PK</span> id               │         │ <span style="color:#ffc107">PK</span> id               │
+│ <span style="color:#ff6b9d">FK</span> kategori_id      │         │    nama             │
+│    judul            │         │    email            │
+│    target_dana      │         │    password         │
+│    dana_terkumpul   │         │    role             │
+│    status           │         │    no_telepon       │
+└─────────┬───────────┘         └─────────┬───────────┘
+          │ 1                             │ 1
+          │                               │
+          ├───────────────┬───────────────┤
+          │               │               │
+          │ N             │ N             │ N
+┌─────────▼───────┐ ┌─────▼─────────┐ ┌───▼─────────────────┐
+│   penyaluran    │ │transaksi_donasi│ │  penerima_bantuan   │
+├─────────────────┤ ├───────────────┤ ├─────────────────────┤
+│ <span style="color:#ffc107">PK</span> id           │ │ <span style="color:#ffc107">PK</span> id         │ │ <span style="color:#ffc107">PK</span> id               │
+│ <span style="color:#ff6b9d">FK</span> kampanye_id  │ │ <span style="color:#ff6b9d">FK</span> user_id    │ │ <span style="color:#ff6b9d">FK</span> user_id          │
+│ <span style="color:#ff6b9d">FK</span> penerima_id  │ │ <span style="color:#ff6b9d">FK</span> kampanye_id│ │    nama             │
+│    jumlah       │ │    jumlah     │ │    nik              │
+│    tanggal      │ │    metode     │ │    status_verifikasi│
+│    status       │ │    status     │ │    total_bantuan    │
+└─────────────────┘ └───────────────┘ └─────────────────────┘
+                                                │ 1
+                                                │
+                                                │ N
+                                      ┌─────────▼───────────┐
+                                      │  pemberi_bantuan    │
+                                      ├─────────────────────┤
+                                      │ <span style="color:#ffc107">PK</span> id               │
+                                      │ <span style="color:#ff6b9d">FK</span> user_id          │
+                                      │    nama             │
+                                      │    email            │
+                                      │    total_donasi     │
+                                      └─────────────────────┘
+            </pre>
+        </div>
+        
+        <div class="nf-box" style="margin-top: 20px;">
+            <h4>Keterangan Relasi:</h4>
+            <ul>
+                <li><strong>kategori_bantuan → kampanye:</strong> One-to-Many (1 kategori memiliki banyak kampanye)</li>
+                <li><strong>kampanye → transaksi_donasi:</strong> One-to-Many (1 kampanye memiliki banyak transaksi)</li>
+                <li><strong>kampanye → penyaluran:</strong> One-to-Many (1 kampanye memiliki banyak penyaluran)</li>
+                <li><strong>users → transaksi_donasi:</strong> One-to-Many (1 user memiliki banyak transaksi)</li>
+                <li><strong>users → penerima_bantuan:</strong> One-to-One (1 user bisa jadi 1 penerima)</li>
+                <li><strong>users → pemberi_bantuan:</strong> One-to-One (1 user bisa jadi 1 pemberi)</li>
+                <li><strong>penerima_bantuan → penyaluran:</strong> One-to-Many (1 penerima bisa terima banyak penyaluran)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="text-align: center; margin-top: 40px; padding: 20px; color: #666;">
+        <p>📊 Dokumentasi Normalisasi Database SIGAP</p>
+        <p style="font-size: 0.85rem;">Sistem Informasi Galang Bantuan Padang - Third Normal Form (3NF)</p>
+    </div>
+</div>
+</body>
+</html>
